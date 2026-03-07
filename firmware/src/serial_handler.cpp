@@ -96,15 +96,19 @@ bool applyCommand(const ParsedCommand& cmd, RuntimeConfig& cfg) {
 void formatConfig(const RuntimeConfig& cfg, char* buf, size_t bufSize) {
     snprintf(buf, bufSize,
         "=== Aktuelle Konfiguration ===\n"
-        "  Ziel-Feuchte : %.1f %%\n"
-        "  Hysterese    : +/-%.1f %%\n"
-        "  Luefter AN   : %lu s\n"
-        "  Luefter Zyk. : %lu min\n"
+        "  Ziel-Temp.    : %.1f C\n"
+        "  Ziel-Feuchte  : %.1f %%\n"
+        "  Hysterese     : +/-%.1f %%\n"
+        "  Luefter AN    : %lu s\n"
+        "  Luefter Zyk.  : %lu min\n"
+        "  Messintervall : %lu s\n"
         "==============================",
+        cfg.targetTemperature,
         cfg.targetHumidity,
         cfg.humidityHysteresis,
-        cfg.fanOnDurationMs / 1000UL,
-        cfg.fanCycleMs      / 60000UL
+        cfg.fanOnDurationMs  / 1000UL,
+        cfg.fanCycleMs       / 60000UL,
+        cfg.sensorIntervalMs / 1000UL
     );
 }
 

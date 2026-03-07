@@ -9,11 +9,13 @@ HysteresisController::HysteresisController(IActuator& fan,
                                             unsigned long sensorTimeoutMs)
     : _fan(fan)
     , _humidifier(humidifier)
+    , _targetTemperature(0.0f)
     , _targetHumidity(targetHumidity)
     , _humidityHysteresis(humidityHysteresis)
     , _fanOnDurationMs(fanOnDurationMs)
     , _fanCycleMs(fanCycleMs)
     , _sensorTimeoutMs(sensorTimeoutMs)
+    , _fanManualOverride(-1)
     , _lastValidReadingMs(0)
     , _fanCycleStartMs(0)
     , _emergencyShutdown(false)
@@ -57,6 +59,11 @@ void HysteresisController::_applyEmergencyShutdown() {
 }
 
 void HysteresisController::_updateFan(unsigned long nowMs) {
+    if (_fanManualOverride >= 0) {
+        _fan.setOn(_fanManualOverride == 1);
+        return;
+    }
+
     unsigned long elapsed = nowMs - _fanCycleStartMs;
 
     if (elapsed >= _fanCycleMs) {

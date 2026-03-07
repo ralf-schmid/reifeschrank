@@ -11,12 +11,20 @@
   .card{background:#16213e;border-radius:12px;padding:20px;text-align:center}
   .card .label{font-size:.8em;color:#888;text-transform:uppercase;letter-spacing:.1em}
   .card .value{font-size:2.2em;font-weight:bold;margin:8px 0}
-  .card .unit{font-size:.9em;color:#aaa}
   .status{border-radius:8px;padding:12px 20px;text-align:center;font-weight:bold;font-size:1.1em}
-  .cfg{background:#0f3460;border-radius:12px;padding:16px;max-width:480px;margin:12px auto}
-  .cfg h3{margin:0 0 10px;font-size:.9em;text-transform:uppercase;color:#888}
-  .cfg table{width:100%;border-collapse:collapse;font-size:.9em}
-  .cfg td{padding:4px 8px}.cfg td:last-child{text-align:right;color:#aaa}
+  .box{background:#0f3460;border-radius:12px;padding:16px;max-width:480px;margin:12px auto}
+  .box h3{margin:0 0 10px;font-size:.9em;text-transform:uppercase;color:#888;letter-spacing:.05em}
+  .box table{width:100%;border-collapse:collapse;font-size:.9em}
+  .box td{padding:4px 8px}.box td:last-child{text-align:right;color:#aaa}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fg{display:flex;flex-direction:column;gap:3px}
+  .fg label{font-size:.75em;color:#888;text-transform:uppercase;letter-spacing:.05em}
+  .fg input,.fg select{
+    background:#1a1a2e;color:#eee;border:1px solid #2a2a4e;
+    border-radius:6px;padding:6px 8px;font-size:.9em;width:100%;box-sizing:border-box}
+  .fg-full{grid-column:1/-1}
+  .btn{background:#2ecc71;color:#000;border:none;border-radius:8px;
+       padding:10px;font-weight:bold;cursor:pointer;width:100%;margin-top:10px;font-size:.95em}
   .alarm{background:#c0392b;color:#fff;border-radius:8px;padding:12px;
          text-align:center;font-weight:bold;max-width:480px;margin:0 auto 12px}
   .footer{text-align:center;color:#555;font-size:.75em;margin-top:16px}
@@ -26,6 +34,10 @@
   .switcher button{background:#0f3460;color:#eee;border:none;border-radius:6px;
                    padding:6px 14px;cursor:pointer;font-size:.85em}
   .switcher button.active{background:#2ecc71;color:#000}
+
+  /* Metrics Preview */
+  pre{background:#0a0a1a;border:1px solid #2a2a4e;border-radius:8px;padding:16px;
+      font-size:.8em;overflow-x:auto;max-width:480px;margin:12px auto;color:#aef}
 </style>
 </head><body>
 
@@ -34,12 +46,14 @@
   <button class="active" onclick="show('normal')">Normal</button>
   <button onclick="show('alarm')">Alarm</button>
   <button onclick="show('offline')">Sensor offline</button>
+  <button onclick="show('metrics')">/metrics</button>
 </div>
 
-<!-- NORMAL -->
+<!-- ══════════════════ NORMAL ══════════════════ -->
 <div id="view-normal">
   <h1>&#127829; Reifeschrank</h1>
   <p class="subtitle">Aktualisiert alle 5 Sekunden</p>
+
   <div class="grid">
     <div class="card">
       <div class="label">Temperatur</div>
@@ -52,23 +66,69 @@
     <div class="status" style="background:#bdc3c7">Befeuchter: AUS</div>
     <div class="status" style="background:#2ecc71">L&uuml;fter: AN</div>
   </div>
-  <div class="cfg">
-    <h3>Konfiguration</h3>
+
+  <div class="box">
+    <h3>Sollwerte &amp; Konfiguration</h3>
     <table>
+      <tr><td>Ziel-Temperatur</td><td>12.0 &deg;C</td></tr>
       <tr><td>Ziel-Feuchte</td><td>80.0 %</td></tr>
       <tr><td>Hysterese</td><td>&plusmn;2.0 %</td></tr>
       <tr><td>L&uuml;fter AN</td><td>30 s</td></tr>
       <tr><td>L&uuml;fter Zyklus</td><td>5 min</td></tr>
+      <tr><td>Messintervall</td><td>2 s</td></tr>
     </table>
   </div>
-  <p class="footer">&#9881; Konfiguration per Serial: SET HUM x | SET HYST x | SET FAN_ON x | SET FAN_CYCLE x</p>
+
+  <div class="box">
+    <h3>Einstellungen</h3>
+    <form onsubmit="return false">
+      <div class="fgrid">
+        <div class="fg">
+          <label>Ziel-Temperatur (&deg;C)</label>
+          <input type="number" step="0.5" min="0" max="30" value="12.0">
+        </div>
+        <div class="fg">
+          <label>Ziel-Feuchte (%)</label>
+          <input type="number" step="0.5" min="0" max="100" value="80.0">
+        </div>
+        <div class="fg">
+          <label>Hysterese (&plusmn;%)</label>
+          <input type="number" step="0.1" min="0.1" max="10" value="2.0">
+        </div>
+        <div class="fg">
+          <label>Messintervall (s)</label>
+          <input type="number" step="1" min="2" max="300" value="2">
+        </div>
+        <div class="fg">
+          <label>L&uuml;fter AN (s)</label>
+          <input type="number" step="1" min="0" max="3600" value="30">
+        </div>
+        <div class="fg">
+          <label>L&uuml;fter Zyklus (min)</label>
+          <input type="number" step="1" min="1" max="60" value="5">
+        </div>
+        <div class="fg fg-full">
+          <label>L&uuml;fter manuell</label>
+          <select>
+            <option selected>Automatik (Zyklus)</option>
+            <option>Manuell AUS</option>
+            <option>Manuell AN</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" type="button">&#10003;&nbsp; Speichern</button>
+    </form>
+  </div>
+
+  <p class="footer">&#9881; Serial: GET | SET HUM x | SET HYST x | SET FAN_ON x | SET FAN_CYCLE x | RESET</p>
 </div>
 
-<!-- ALARM -->
+<!-- ══════════════════ ALARM ══════════════════ -->
 <div id="view-alarm" style="display:none">
   <h1>&#127829; Reifeschrank</h1>
   <p class="subtitle">Aktualisiert alle 5 Sekunden</p>
   <div class="alarm">&#9888; ALARM: Sensor-Timeout &ndash; Notabschaltung aktiv!</div>
+
   <div class="grid">
     <div class="card">
       <div class="label">Temperatur</div>
@@ -81,22 +141,45 @@
     <div class="status" style="background:#bdc3c7">Befeuchter: AUS</div>
     <div class="status" style="background:#bdc3c7">L&uuml;fter: AUS</div>
   </div>
-  <div class="cfg">
-    <h3>Konfiguration</h3>
+
+  <div class="box">
+    <h3>Sollwerte &amp; Konfiguration</h3>
     <table>
+      <tr><td>Ziel-Temperatur</td><td>12.0 &deg;C</td></tr>
       <tr><td>Ziel-Feuchte</td><td>80.0 %</td></tr>
       <tr><td>Hysterese</td><td>&plusmn;2.0 %</td></tr>
       <tr><td>L&uuml;fter AN</td><td>30 s</td></tr>
       <tr><td>L&uuml;fter Zyklus</td><td>5 min</td></tr>
+      <tr><td>Messintervall</td><td>2 s</td></tr>
     </table>
   </div>
-  <p class="footer">&#9881; Konfiguration per Serial: SET HUM x | SET HYST x | SET FAN_ON x | SET FAN_CYCLE x</p>
+
+  <div class="box">
+    <h3>Einstellungen</h3>
+    <form onsubmit="return false">
+      <div class="fgrid">
+        <div class="fg"><label>Ziel-Temperatur (&deg;C)</label><input type="number" value="12.0"></div>
+        <div class="fg"><label>Ziel-Feuchte (%)</label><input type="number" value="80.0"></div>
+        <div class="fg"><label>Hysterese (&plusmn;%)</label><input type="number" value="2.0"></div>
+        <div class="fg"><label>Messintervall (s)</label><input type="number" value="2"></div>
+        <div class="fg"><label>L&uuml;fter AN (s)</label><input type="number" value="30"></div>
+        <div class="fg"><label>L&uuml;fter Zyklus (min)</label><input type="number" value="5"></div>
+        <div class="fg fg-full">
+          <label>L&uuml;fter manuell</label>
+          <select><option selected>Automatik (Zyklus)</option><option>Manuell AUS</option><option>Manuell AN</option></select>
+        </div>
+      </div>
+      <button class="btn" type="button">&#10003;&nbsp; Speichern</button>
+    </form>
+  </div>
+  <p class="footer">&#9881; Serial: GET | SET HUM x | SET HYST x | SET FAN_ON x | SET FAN_CYCLE x | RESET</p>
 </div>
 
-<!-- SENSOR OFFLINE -->
+<!-- ══════════════════ SENSOR OFFLINE ══════════════════ -->
 <div id="view-offline" style="display:none">
   <h1>&#127829; Reifeschrank</h1>
   <p class="subtitle">Aktualisiert alle 5 Sekunden</p>
+
   <div class="grid">
     <div class="card">
       <div class="label">Temperatur</div>
@@ -109,25 +192,99 @@
     <div class="status" style="background:#2ecc71">Befeuchter: AN</div>
     <div class="status" style="background:#bdc3c7">L&uuml;fter: AUS</div>
   </div>
-  <div class="cfg">
-    <h3>Konfiguration</h3>
+
+  <div class="box">
+    <h3>Sollwerte &amp; Konfiguration</h3>
     <table>
+      <tr><td>Ziel-Temperatur</td><td>12.0 &deg;C</td></tr>
       <tr><td>Ziel-Feuchte</td><td>80.0 %</td></tr>
       <tr><td>Hysterese</td><td>&plusmn;2.0 %</td></tr>
       <tr><td>L&uuml;fter AN</td><td>30 s</td></tr>
       <tr><td>L&uuml;fter Zyklus</td><td>5 min</td></tr>
+      <tr><td>Messintervall</td><td>2 s</td></tr>
     </table>
   </div>
-  <p class="footer">&#9881; Konfiguration per Serial: SET HUM x | SET HYST x | SET FAN_ON x | SET FAN_CYCLE x</p>
+
+  <div class="box">
+    <h3>Einstellungen</h3>
+    <form onsubmit="return false">
+      <div class="fgrid">
+        <div class="fg"><label>Ziel-Temperatur (&deg;C)</label><input type="number" value="12.0"></div>
+        <div class="fg"><label>Ziel-Feuchte (%)</label><input type="number" value="80.0"></div>
+        <div class="fg"><label>Hysterese (&plusmn;%)</label><input type="number" value="2.0"></div>
+        <div class="fg"><label>Messintervall (s)</label><input type="number" value="2"></div>
+        <div class="fg"><label>L&uuml;fter AN (s)</label><input type="number" value="30"></div>
+        <div class="fg"><label>L&uuml;fter Zyklus (min)</label><input type="number" value="5"></div>
+        <div class="fg fg-full">
+          <label>L&uuml;fter manuell</label>
+          <select><option>Automatik (Zyklus)</option><option>Manuell AUS</option><option selected>Manuell AN</option></select>
+        </div>
+      </div>
+      <button class="btn" type="button">&#10003;&nbsp; Speichern</button>
+    </form>
+  </div>
+  <p class="footer">&#9881; Serial: GET | SET HUM x | SET HYST x | SET FAN_ON x | SET FAN_CYCLE x | RESET</p>
+</div>
+
+<!-- ══════════════════ METRICS ══════════════════ -->
+<div id="view-metrics" style="display:none">
+  <h1>&#127829; Reifeschrank</h1>
+  <p class="subtitle">GET /metrics &mdash; Prometheus-Format für Grafana</p>
+
+  <div class="box">
+    <h3>Grafana-Anbindung</h3>
+    <table>
+      <tr><td>Scrape-URL</td><td>http://reifeschrank.local/metrics</td></tr>
+      <tr><td>Content-Type</td><td>text/plain; version=0.0.4</td></tr>
+      <tr><td>Empfohlenes Intervall</td><td>15 s</td></tr>
+    </table>
+  </div>
+
+  <pre>
+# HELP reifeschrank_temperature_celsius Gemessene Temperatur in Celsius
+# TYPE reifeschrank_temperature_celsius gauge
+reifeschrank_temperature_celsius 12.40
+
+# HELP reifeschrank_humidity_percent Gemessene Luftfeuchtigkeit in Prozent
+# TYPE reifeschrank_humidity_percent gauge
+reifeschrank_humidity_percent 79.80
+
+# HELP reifeschrank_sensor_valid Sensor liefert gueltige Werte (1=ja 0=nein)
+# TYPE reifeschrank_sensor_valid gauge
+reifeschrank_sensor_valid 1
+
+# HELP reifeschrank_fan_on Luefter aktiv (1=an 0=aus)
+# TYPE reifeschrank_fan_on gauge
+reifeschrank_fan_on 1
+
+# HELP reifeschrank_humidifier_on Befeuchter aktiv (1=an 0=aus)
+# TYPE reifeschrank_humidifier_on gauge
+reifeschrank_humidifier_on 0
+
+# HELP reifeschrank_emergency_shutdown Notabschaltung aktiv (1=ja 0=nein)
+# TYPE reifeschrank_emergency_shutdown gauge
+reifeschrank_emergency_shutdown 0
+
+# HELP reifeschrank_target_temperature_celsius Ziel-Temperatur in Celsius
+# TYPE reifeschrank_target_temperature_celsius gauge
+reifeschrank_target_temperature_celsius 12.0
+
+# HELP reifeschrank_target_humidity_percent Ziel-Luftfeuchtigkeit in Prozent
+# TYPE reifeschrank_target_humidity_percent gauge
+reifeschrank_target_humidity_percent 80.0
+
+# HELP reifeschrank_sensor_interval_seconds Messintervall in Sekunden
+# TYPE reifeschrank_sensor_interval_seconds gauge
+reifeschrank_sensor_interval_seconds 2</pre>
 </div>
 
 <script>
 function show(id) {
-  ['normal','alarm','offline'].forEach(v => {
+  ['normal','alarm','offline','metrics'].forEach(v => {
     document.getElementById('view-'+v).style.display = v === id ? '' : 'none';
   });
   document.querySelectorAll('.switcher button').forEach((b,i) => {
-    b.classList.toggle('active', ['normal','alarm','offline'][i] === id);
+    b.classList.toggle('active', ['normal','alarm','offline','metrics'][i] === id);
   });
 }
 </script>

@@ -4,22 +4,31 @@
 
 /**
  * Laufzeit-Konfiguration – alle änderbaren Sollwerte an einem Ort.
- * Kann über Serial geändert und im NVS des ESP32 gespeichert werden.
+ * Kann über Serial oder Webinterface geändert und im NVS gespeichert werden.
+ *
+ * fanManualOverride: -1 = Automatik, 0 = Lüfter aus, 1 = Lüfter an
+ *                   Wird NICHT im NVS persistiert (Reset nach Neustart).
  */
 struct RuntimeConfig {
+    float         targetTemperature;   // °C Sollwert (nur Anzeige, kein Heiz-/Kühlelement)
     float         targetHumidity;      // % rel. Luftfeuchtigkeit
     float         humidityHysteresis;  // Hysterese-Band ±
     unsigned long fanOnDurationMs;     // Lüfter-Einschaltdauer
     unsigned long fanCycleMs;          // Länge eines Lüfter-Zyklus
+    unsigned long sensorIntervalMs;    // Pause zwischen Messungen
+    int8_t        fanManualOverride;   // -1=auto, 0=force off, 1=force on
 };
 
 /** Compile-Time-Defaults aus config.h */
 inline RuntimeConfig defaultConfig() {
     return {
+        TARGET_TEMPERATURE_C,
         TARGET_HUMIDITY_PCT,
         HYSTERESIS_HUMIDITY_PCT,
         FAN_ON_DURATION_MS,
-        FAN_CYCLE_MS
+        FAN_CYCLE_MS,
+        SENSOR_READ_INTERVAL_MS,
+        -1  // fanManualOverride: Automatik
     };
 }
 
