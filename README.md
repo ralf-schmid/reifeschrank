@@ -1,6 +1,10 @@
 # Reifeschrank
 
+![Tests](https://github.com/ralf-schmid/reifeschrank/actions/workflows/ci.yml/badge.svg)
+
 ESP32-basierter Reifeschrank zur automatischen Steuerung von Temperatur und Luftfeuchtigkeit.
+
+**Neu hier?** → [Mac-Quickstart: Von GitHub bis zum ESP32](docs/mac-quickstart.md)
 
 ## Hardware
 
