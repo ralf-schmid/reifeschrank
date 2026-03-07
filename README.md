@@ -67,11 +67,23 @@ reifeschrank/
 
 ---
 
-### Phase 4 — Konfiguration & Persistenz
+### Phase 4 — Konfiguration & Persistenz ✅
 **Ziel:** Einstellungen ohne Neuprogrammierung ändern
 
-- [ ] Sollwerte in NVS (Non-Volatile Storage) speichern
-- [ ] Konfiguration über Serial-Kommandos änderbar
+- [x] Sollwerte in NVS (Non-Volatile Storage) gespeichert, überleben Neustart
+- [x] Konfiguration live per Serial änderbar (GET / SET / RESET)
+- [x] Regler übernimmt neue Werte sofort ohne Neustart
+- [x] 19 Unit-Tests: Parser, Validierung, Grenzwerte
+
+#### Serial-Befehle (115200 Baud)
+| Befehl | Beschreibung |
+|---|---|
+| `GET` | Aktuelle Konfiguration anzeigen |
+| `SET HUM 82.5` | Ziel-Luftfeuchtigkeit auf 82.5% setzen |
+| `SET HYST 3.0` | Hysterese-Band auf ±3.0% setzen |
+| `SET FAN_ON 60` | Lüfter-Einschaltdauer auf 60 Sekunden |
+| `SET FAN_CYCLE 10` | Lüfter-Zyklus auf 10 Minuten |
+| `RESET` | Werkseinstellungen wiederherstellen |
 
 ---
 
