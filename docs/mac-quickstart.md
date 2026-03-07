@@ -1,31 +1,30 @@
 # Mac-Quickstart: Von GitHub bis zum ESP32
 
-## Voraussetzungen installieren
-
-### 1. Homebrew (falls noch nicht vorhanden)
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
-
-### 2. Git
-```bash
-brew install git
-```
-
-### 3. VS Code
-Herunterladen unter: https://code.visualstudio.com
-
-Nach der Installation: VS Code starten, dann `Cmd+Shift+P` → „Shell Command: Install 'code' in PATH"
-
-### 4. PlatformIO Extension in VS Code
-1. VS Code öffnen
-2. `Cmd+Shift+X` (Extensions)
-3. „PlatformIO IDE" suchen → **Install**
-4. VS Code neu starten — PlatformIO lädt alle Tools nach (dauert 2–3 Minuten)
+Alles läuft im Terminal — kein VS Code nötig.
 
 ---
 
-## Code auschecken
+## 1. Voraussetzungen installieren
+
+```bash
+# Homebrew (falls noch nicht vorhanden)
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# Git und Python
+brew install git python3
+
+# PlatformIO CLI
+pip3 install platformio
+```
+
+Prüfen ob alles funktioniert:
+```bash
+pio --version   # z.B. PlatformIO Core, version 6.x.x
+```
+
+---
+
+## 2. Code auschecken
 
 ```bash
 git clone https://github.com/ralf-schmid/reifeschrank.git
@@ -34,88 +33,73 @@ cd reifeschrank
 
 ---
 
-## WiFi-Zugangsdaten eintragen
+## 3. WiFi-Zugangsdaten eintragen
 
 ```bash
 cp firmware/include/wifi_config.h.example firmware/include/wifi_config.h
+nano firmware/include/wifi_config.h
 ```
 
-Datei `firmware/include/wifi_config.h` öffnen und anpassen:
-
+Die zwei Zeilen anpassen:
 ```cpp
 #define WIFI_SSID     "DeinNetzwerkName"
 #define WIFI_PASSWORD "DeinPasswort"
-#define WIFI_HOSTNAME "reifeschrank"   // bleibt so
 ```
+
+Speichern: `Ctrl+O` → `Enter` → `Ctrl+X`
 
 ---
 
-## Projekt in VS Code öffnen
+## 4. ESP32 anschließen und Port ermitteln
+
+ESP32 per **USB-Datenkabel** (nicht nur Ladekabel!) anschließen, dann:
 
 ```bash
-code firmware/
+ls /dev/tty.usbserial-* /dev/tty.usbmodem-* 2>/dev/null
 ```
 
-PlatformIO erkennt die `platformio.ini` automatisch und lädt alle Bibliotheken.
+Erwartete Ausgabe: `/dev/tty.usbserial-0001` o.ä. — dieser Wert wird in Schritt 5 benötigt.
+
+**Kein Port erscheint? → Treiber installieren:**
+
+Welcher Chip verbaut ist, steht meist auf dem Board aufgedruckt:
+
+| Chip | Download |
+|---|---|
+| **CP2102** (häufig) | https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers → „CP210x VCP Mac OSX Driver" |
+| **CH340 / CH341** | https://www.wch-ic.com/downloads/CH341SER_MAC_ZIP.html |
+
+Nach der Installation: Mac neu starten, dann erneut `ls /dev/tty.usb*` prüfen.
+
+> macOS blockiert Drittanbieter-Treiber: `Systemeinstellungen → Datenschutz & Sicherheit → „Trotzdem erlauben"`
 
 ---
 
-## ESP32 anschließen und Treiber prüfen
+## 5. Firmware flashen
 
-1. ESP32 per **USB-Datenkabel** (nicht nur Ladekabel!) anschließen
-2. Prüfen, ob der Port erkannt wird:
-   ```bash
-   ls /dev/tty.usbserial-* /dev/tty.usbmodem-* 2>/dev/null
-   ```
-   → Es sollte etwas wie `/dev/tty.usbserial-0001` erscheinen
-
-3. Falls kein Port erscheint → **Treiber installieren:**
-
-   Welcher Chip auf deinem Board verbaut ist, steht meist aufgedruckt:
-
-   | Chip    | Treiber |
-   |---------|---------|
-   | **CP2102** (häufig) | [Silicon Labs CP210x](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers) → „CP210x VCP Mac OSX Driver" |
-   | **CH340/CH341** | [CH34x Mac Treiber](https://www.wch-ic.com/downloads/CH341SER_MAC_ZIP.html) |
-
-   Nach der Treiberinstallation: Mac neu starten, dann erneut prüfen.
-
-4. macOS Sicherheitsabfrage beim Treiber:
-   `Systemeinstellungen → Datenschutz & Sicherheit → „Trotzdem erlauben"`
-
----
-
-## Firmware auf ESP32 übertragen
-
-**Option A – VS Code (empfohlen):**
-
-Unten in der PlatformIO-Statusleiste auf **→ Upload** klicken (Pfeil-Icon).
-
-**Option B – Terminal:**
 ```bash
 cd firmware
-pio run --target upload
+
+# Bibliotheken laden und Firmware kompilieren + übertragen
+pio run --target upload --environment esp32
 ```
 
 Falls der Port nicht automatisch erkannt wird:
 ```bash
-pio run --target upload --upload-port /dev/tty.usbserial-0001
+pio run --target upload --environment esp32 --upload-port /dev/tty.usbserial-0001
 ```
-(Port aus Schritt oben einsetzen)
+
+Die erste Ausführung dauert länger, da PlatformIO alle Bibliotheken herunterlädt.
 
 ---
 
-## Serial Monitor öffnen (Ausgabe prüfen)
+## 6. Serial Monitor öffnen
 
-**VS Code:** Statusleiste → Stecker-Icon (**Monitor**)
-
-**Terminal:**
 ```bash
-cd firmware
-pio device monitor --baud 115200
+pio device monitor --port /dev/tty.usbserial-0001 --baud 115200
 ```
 
-Erwartete Ausgabe nach dem Start:
+Erwartete Ausgabe:
 ```
 [Reifeschrank] Gestartet – Phase 5: Webserver aktiv
 === Aktuelle Konfiguration ===
@@ -132,35 +116,43 @@ Erwartete Ausgabe nach dem Start:
 [Regler]  Luefter: AN  | Befeuchter: AUS
 ```
 
-Webseite im Browser öffnen: **http://reifeschrank.local**
+Monitor beenden: `Ctrl+C`
 
 ---
 
-## Tests lokal ausführen (ohne ESP32)
+## 7. Webseite aufrufen
+
+```bash
+open http://reifeschrank.local
+```
+
+Alternativ die IP-Adresse aus dem Serial Monitor direkt im Browser öffnen.
+
+---
+
+## 8. Tests lokal ausführen (ohne ESP32)
 
 ```bash
 cd firmware
-pio test -e native
+pio test --environment native
 ```
-
-Alle Tests laufen auf dem Mac ohne Hardware.
 
 ---
 
 ## Konfiguration zur Laufzeit ändern
 
-Im Serial Monitor (115200 Baud) Befehle eingeben:
+Im Serial Monitor Befehle eingeben und mit `Enter` bestätigen:
 
 ```
-GET                  → Aktuelle Konfiguration anzeigen
-SET HUM 75           → Ziel-Luftfeuchtigkeit auf 75%
-SET HYST 3.0         → Hysterese auf ±3%
-SET FAN_ON 60        → Lüfter 60 Sekunden an
-SET FAN_CYCLE 10     → Lüfter-Zyklus alle 10 Minuten
-RESET                → Werkseinstellungen
+GET              → Aktuelle Konfiguration anzeigen
+SET HUM 75       → Ziel-Luftfeuchtigkeit auf 75 %
+SET HYST 3.0     → Hysterese auf ±3 %
+SET FAN_ON 60    → Lüfter 60 Sekunden an
+SET FAN_CYCLE 10 → Lüfter-Zyklus alle 10 Minuten
+RESET            → Werkseinstellungen
 ```
 
-Einstellungen werden im Flash des ESP32 gespeichert und überleben den Neustart.
+Einstellungen überleben den Neustart (gespeichert im ESP32-Flash).
 
 ---
 
@@ -168,8 +160,9 @@ Einstellungen werden im Flash des ESP32 gespeichert und überleben den Neustart.
 
 | Problem | Lösung |
 |---|---|
-| Port nicht gefunden | Treiber installieren (siehe oben), USB-Kabel prüfen (Datenkabel!) |
-| Upload schlägt fehl | ESP32 beim Upload in den Boot-Modus versetzen: BOOT-Taste gedrückt halten während Upload startet |
-| Sensor liefert `--` | Verkabelung prüfen: DHT22 DATA → PIN 9, 10kΩ Pull-Up nach 3.3V |
-| WiFi verbindet nicht | SSID/Passwort in `wifi_config.h` prüfen, 2.4 GHz Netz verwenden (ESP32 unterstützt kein 5 GHz) |
-| `reifeschrank.local` nicht erreichbar | IP-Adresse aus Serial Monitor verwenden |
+| `pio: command not found` | Terminal neu öffnen oder `export PATH="$HOME/.local/bin:$PATH"` ausführen |
+| Port nicht gefunden | Treiber installieren (Schritt 4), anderes USB-Kabel testen |
+| Upload schlägt fehl | BOOT-Taste am ESP32 gedrückt halten, während der Upload startet |
+| Sensor zeigt `--` | Verkabelung prüfen: DHT22 DATA → PIN 9, 10 kΩ Pull-Up nach 3.3 V |
+| WiFi verbindet nicht | SSID/Passwort in `wifi_config.h` prüfen; ESP32 unterstützt nur **2.4 GHz** |
+| `reifeschrank.local` nicht erreichbar | IP-Adresse aus Serial Monitor direkt im Browser nutzen |
