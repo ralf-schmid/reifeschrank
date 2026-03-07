@@ -1,0 +1,6 @@
+# WiFi-Zugangsdaten – niemals einchecken!
+firmware/include/wifi_config.h
+
+# PlatformIO Build-Artefakte
+firmware/.pio/
+firmware/.pioenvs/

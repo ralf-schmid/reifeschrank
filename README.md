@@ -87,12 +87,20 @@ reifeschrank/
 
 ---
 
-### Phase 5 — Monitoring & Visualisierung
+### Phase 5 — Monitoring & Visualisierung ✅
 **Ziel:** Zustände beobachten und Daten aufzeichnen
 
-- [ ] ESP32 Webserver mit aktuellen Messwerten (HTML)
-- [ ] Optional: MQTT → Home Assistant / Grafana
-- [ ] Optional: OLED-Display für lokale Anzeige
+- [x] ESP32 Webserver auf Port 80 (Auto-Refresh alle 5s)
+- [x] mDNS: erreichbar unter `http://reifeschrank.local`
+- [x] JSON-API unter `/api/state` (für Home Assistant, Grafana etc.)
+- [x] WiFi-Zugangsdaten in `wifi_config.h` (via `.gitignore` ausgeschlossen)
+- [x] 14 Unit-Tests: HTML-Inhalte, Alarm-Anzeige, JSON-Struktur
+
+#### Einrichtung WiFi
+```bash
+cp firmware/include/wifi_config.h.example firmware/include/wifi_config.h
+# SSID und Passwort in wifi_config.h eintragen
+```
 
 ---
 
