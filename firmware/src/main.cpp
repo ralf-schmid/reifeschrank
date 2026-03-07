@@ -37,7 +37,7 @@ void setup() {
         SENSOR_TIMEOUT_MS
     );
     serialHandler = new SerialHandler(cfg, store);
-    webServer     = new WebServerHandler();
+    webServer     = new WebServerHandler(cfg, store);
     webServer->begin(WIFI_SSID, WIFI_PASSWORD, WIFI_HOSTNAME);
 
     Serial.println("[Reifeschrank] Gestartet – Phase 5: Webserver aktiv");
@@ -51,9 +51,11 @@ void loop() {
     serialHandler->poll();
     webServer->handle();
 
+    controller->setTargetTemperature(cfg.targetTemperature);
     controller->setTargetHumidity(cfg.targetHumidity);
     controller->setHumidityHysteresis(cfg.humidityHysteresis);
     controller->setFanCycle(cfg.fanOnDurationMs, cfg.fanCycleMs);
+    controller->setFanManualOverride(cfg.fanManualOverride);
 
     SensorReading   reading = sensor.read();
     ControllerState state   = controller->update(reading, millis());
@@ -72,7 +74,7 @@ void loop() {
                       state.humidifierOn ? "AN " : "AUS");
     }
 
-    delay(SENSOR_READ_INTERVAL_MS);
+    delay(cfg.sensorIntervalMs);
 }
 
 #endif // UNIT_TEST
