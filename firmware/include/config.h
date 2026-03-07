@@ -1,7 +1,7 @@
 #pragma once
 
 // ── Pinbelegung ──────────────────────────────────────────────
-#define PIN_FAN        7   // Lüfter (PWM-fähig)
+#define PIN_FAN        7   // Lüfter – Relais (12 V Batteriestromkreis)
 #define PIN_SENSOR     9   // DHT22 Temperatur & Luftfeuchtigkeit
 #define PIN_HUMIDIFIER 11  // Luftbefeuchter (Relais)
 

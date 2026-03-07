@@ -19,7 +19,9 @@ public:
 
 /**
  * Digitaler Aktor – schaltet einen GPIO-Pin HIGH/LOW.
- * Verwendung: Lüfter (PIN 7) und Luftbefeuchter (PIN 11).
+ * Steuert ein Relais, das den jeweiligen Stromkreis schließt bzw. öffnet.
+ *   PIN 7  → Relais Lüfter     (12 V Batteriestromkreis)
+ *   PIN 11 → Relais Befeuchter
  */
 class DigitalActuator : public IActuator {
 public:
