@@ -4,7 +4,22 @@ Alles läuft im Terminal — kein VS Code nötig.
 
 ---
 
-## 1. Voraussetzungen installieren
+## Übersicht: einmalig vs. regelmäßig
+
+| Aufgabe | Häufigkeit |
+|---|---|
+| Tools installieren (Homebrew, Git, PlatformIO) | **Einmalig** |
+| Repository klonen | **Einmalig** |
+| WiFi-Zugangsdaten eintragen | **Einmalig** |
+| USB-Treiber installieren | **Einmalig** |
+| Update holen und Firmware flashen | **Bei jedem neuen Release** |
+| Serial Monitor / Webseite öffnen | **Bei Bedarf** |
+
+---
+
+## Einmalige Einrichtung
+
+### 1. Tools installieren
 
 ```bash
 # Homebrew (falls noch nicht vorhanden)
@@ -24,7 +39,7 @@ pio --version   # z.B. PlatformIO Core, version 6.x.x
 
 ---
 
-## 2. Code auschecken
+### 2. Repository klonen
 
 ```bash
 git clone https://github.com/ralf-schmid/reifeschrank.git
@@ -33,7 +48,7 @@ cd reifeschrank
 
 ---
 
-## 3. WiFi-Zugangsdaten eintragen
+### 3. WiFi-Zugangsdaten eintragen
 
 ```bash
 cp firmware/include/wifi_config.h.example firmware/include/wifi_config.h
@@ -48,9 +63,11 @@ Die zwei Zeilen anpassen:
 
 Speichern: `Ctrl+O` → `Enter` → `Ctrl+X`
 
+> Diese Datei ist in `.gitignore` eingetragen — sie wird nie versehentlich hochgeladen.
+
 ---
 
-## 4. ESP32 anschließen und Port ermitteln
+### 4. ESP32 anschließen und USB-Port ermitteln
 
 ESP32 per **USB-Datenkabel** (nicht nur Ladekabel!) anschließen, dann:
 
@@ -58,7 +75,7 @@ ESP32 per **USB-Datenkabel** (nicht nur Ladekabel!) anschließen, dann:
 ls /dev/tty.usbserial-* /dev/tty.usbmodem-* 2>/dev/null
 ```
 
-Erwartete Ausgabe: `/dev/tty.usbserial-0001` o.ä. — dieser Wert wird in Schritt 5 benötigt.
+Erwartete Ausgabe: `/dev/tty.usbserial-0001` o.ä. — diesen Wert merken.
 
 **Kein Port erscheint? → Treiber installieren:**
 
@@ -75,12 +92,12 @@ Nach der Installation: Mac neu starten, dann erneut `ls /dev/tty.usb*` prüfen.
 
 ---
 
-## 5. Firmware flashen
+### 5. Erstmalig flashen
 
 ```bash
 cd firmware
 
-# Bibliotheken laden und Firmware kompilieren + übertragen
+# Bibliotheken laden, kompilieren und auf den ESP32 übertragen
 pio run --target upload --environment esp32
 ```
 
@@ -93,20 +110,44 @@ Die erste Ausführung dauert länger, da PlatformIO alle Bibliotheken herunterl�
 
 ---
 
-## 6. Serial Monitor öffnen
+## Bei jedem Update
+
+Sobald es eine neue Version gibt, reichen diese drei Befehle:
+
+```bash
+cd reifeschrank                                          # ins Projektverzeichnis
+git pull origin main                                     # neuen Code holen
+cd firmware && pio run --target upload --environment esp32  # kompilieren & flashen
+```
+
+Falls der Port manuell angegeben werden muss:
+```bash
+pio run --target upload --environment esp32 --upload-port /dev/tty.usbserial-0001
+```
+
+> Die WiFi-Zugangsdaten in `firmware/include/wifi_config.h` bleiben beim Update erhalten,
+> da diese Datei lokal liegt und nicht im Repository ist.
+
+---
+
+## Bei Bedarf
+
+### Serial Monitor öffnen
 
 ```bash
 pio device monitor --port /dev/tty.usbserial-0001 --baud 115200
 ```
 
-Erwartete Ausgabe:
+Erwartete Ausgabe nach dem Start:
 ```
 [Reifeschrank] Gestartet – Phase 5: Webserver aktiv
 === Aktuelle Konfiguration ===
-  Ziel-Feuchte : 80.0 %
-  Hysterese    : +-2.0 %
-  Luefter AN   : 30 s
-  Luefter Zyk. : 5 min
+  Ziel-Temp.    : 12.0 C
+  Ziel-Feuchte  : 80.0 %
+  Hysterese     : +/-2.0 %
+  Luefter AN    : 30 s
+  Luefter Zyk.  : 5 min
+  Messintervall : 2 s
 ==============================
 [WiFi] Verbinde mit "DeinNetzwerk" ...
 [WiFi] Verbunden. IP: 192.168.1.42
@@ -118,9 +159,7 @@ Erwartete Ausgabe:
 
 Monitor beenden: `Ctrl+C`
 
----
-
-## 7. Webseite aufrufen
+### Webseite aufrufen
 
 ```bash
 open http://reifeschrank.local
@@ -128,18 +167,14 @@ open http://reifeschrank.local
 
 Alternativ die IP-Adresse aus dem Serial Monitor direkt im Browser öffnen.
 
----
-
-## 8. Tests lokal ausführen (ohne ESP32)
+### Tests lokal ausführen (ohne ESP32)
 
 ```bash
 cd firmware
 pio test --environment native
 ```
 
----
-
-## Konfiguration zur Laufzeit ändern
+### Konfiguration per Serial ändern
 
 Im Serial Monitor Befehle eingeben und mit `Enter` bestätigen:
 
@@ -153,6 +188,7 @@ RESET            → Werkseinstellungen
 ```
 
 Einstellungen überleben den Neustart (gespeichert im ESP32-Flash).
+Alternativ alle Einstellungen direkt über die **Webseite** ändern.
 
 ---
 
@@ -166,3 +202,4 @@ Einstellungen überleben den Neustart (gespeichert im ESP32-Flash).
 | Sensor zeigt `--` | Verkabelung prüfen: DHT22 DATA → PIN 9, 10 kΩ Pull-Up nach 3.3 V |
 | WiFi verbindet nicht | SSID/Passwort in `wifi_config.h` prüfen; ESP32 unterstützt nur **2.4 GHz** |
 | `reifeschrank.local` nicht erreichbar | IP-Adresse aus Serial Monitor direkt im Browser nutzen |
+| Nach `git pull` Kompilierfehler | `cd firmware && pio run --target clean` dann erneut flashen |
