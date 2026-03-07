@@ -32,6 +32,14 @@ brew install git python3
 pip3 install platformio
 ```
 
+Danach den PATH dauerhaft setzen (einmalig):
+```bash
+echo 'export PATH="$HOME/Library/Python/3.13/bin:$HOME/.local/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+```
+
+> Die Python-Version (hier `3.13`) ggf. anpassen: `ls ~/Library/Python/` zeigt welche vorhanden ist.
+
 Prüfen ob alles funktioniert:
 ```bash
 pio --version   # z.B. PlatformIO Core, version 6.x.x
@@ -112,18 +120,27 @@ Die erste Ausführung dauert länger, da PlatformIO alle Bibliotheken herunterl�
 
 ## Bei jedem Update
 
-Sobald es eine neue Version gibt, reichen diese drei Befehle:
+Sobald es eine neue Version gibt, diese Befehle **einzeln** ausführen:
 
 ```bash
-cd reifeschrank                                          # ins Projektverzeichnis
-git pull origin main                                     # neuen Code holen
-cd firmware && pio run --target upload --environment esp32  # kompilieren & flashen
+cd reifeschrank
+```
+```bash
+git pull origin main
+```
+```bash
+cd firmware
+```
+```bash
+pio run --target upload --environment esp32
 ```
 
-Falls der Port manuell angegeben werden muss:
+Falls der Port nicht automatisch erkannt wird:
 ```bash
 pio run --target upload --environment esp32 --upload-port /dev/tty.usbserial-0001
 ```
+
+> **Wichtig:** Nicht mehrere Zeilen auf einmal kopieren — die `#`-Kommentare können dabei als Git-Argumente interpretiert werden.
 
 > Die WiFi-Zugangsdaten in `firmware/include/wifi_config.h` bleiben beim Update erhalten,
 > da diese Datei lokal liegt und nicht im Repository ist.
@@ -196,7 +213,7 @@ Alternativ alle Einstellungen direkt über die **Webseite** ändern.
 
 | Problem | Lösung |
 |---|---|
-| `pio: command not found` | Terminal neu öffnen oder `export PATH="$HOME/.local/bin:$PATH"` ausführen |
+| `pio: command not found` | PATH setzen (siehe Schritt 1) und Terminal neu öffnen; dauerhafter Fix: `echo 'export PATH="$HOME/Library/Python/3.13/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc` |
 | Port nicht gefunden | Treiber installieren (Schritt 4), anderes USB-Kabel testen |
 | Upload schlägt fehl | BOOT-Taste am ESP32 gedrückt halten, während der Upload startet |
 | Sensor zeigt `--` | Verkabelung prüfen: DHT22 DATA → PIN 9, 10 kΩ Pull-Up nach 3.3 V |
