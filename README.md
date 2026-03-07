@@ -46,12 +46,13 @@ reifeschrank/
 
 ---
 
-### Phase 2 — Aktorsteuerung (Lüfter & Befeuchter)
+### Phase 2 — Aktorsteuerung (Lüfter & Befeuchter) ✅
 **Ziel:** Lüfter und Befeuchter ansteuerbar machen
 
-- [ ] Lüfter via PIN 7 ein/ausschalten (PWM optional)
-- [ ] Befeuchter via PIN 11 ein/ausschalten
-- [ ] Unit-Tests für Aktorlogik
+- [x] Lüfter via PIN 7 ein/ausschalten
+- [x] Befeuchter via PIN 11 ein/ausschalten
+- [x] IActuator-Interface mit DigitalActuator-Implementierung
+- [x] MockActuator + 8 Unit-Tests (Zustände, Unabhängigkeit der Aktoren)
 
 ---
 
