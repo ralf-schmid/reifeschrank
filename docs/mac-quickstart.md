@@ -75,6 +75,37 @@ Speichern: `Ctrl+O` → `Enter` → `Ctrl+X`
 
 ---
 
+### 3b. Telegram-Alarmierung einrichten (optional)
+
+**Bot erstellen:**
+1. Telegram → `@BotFather` anschreiben → `/newbot` → Name vergeben → **Token kopieren**
+2. Telegram → `@userinfobot` anschreiben → **Chat-ID kopieren**
+
+```bash
+cp firmware/include/telegram_config.h.example firmware/include/telegram_config.h
+nano firmware/include/telegram_config.h
+```
+
+Token und Chat-ID eintragen:
+```cpp
+#define TELEGRAM_BOT_TOKEN  "123456789:ABCdefGHIjkl..."
+#define TELEGRAM_CHAT_ID    "123456789"
+```
+
+Danach in `firmware/platformio.ini` die build_flags-Zeile anpassen:
+```ini
+build_flags = -DUNIT_TEST=0 -DTELEGRAM_ENABLED=1
+```
+
+**Alarm-Schwellwerte** (in `firmware/include/config.h` anpassbar):
+| Parameter | Default | Bedeutung |
+|---|---|---|
+| `ALERT_HUMIDITY_DEVIATION_PCT` | 5 % | Abweichung über Hysterese hinaus |
+| `ALERT_TEMP_DEVIATION_C` | 2 °C | Temperaturabweichung vom Sollwert |
+| `ALERT_COOLDOWN_MS` | 30 min | Mindestabstand zwischen Wiederholungs-Alarmen |
+
+---
+
 ### 4. ESP32 anschließen und USB-Port ermitteln
 
 ESP32 per **USB-Datenkabel** (nicht nur Ladekabel!) anschließen, dann:
@@ -120,7 +151,9 @@ Die erste Ausführung dauert länger, da PlatformIO alle Bibliotheken herunterl�
 
 ## Bei jedem Update
 
-Sobald es eine neue Version gibt, diese Befehle **einzeln** ausführen:
+### Variante A – USB-Kabel (klassisch)
+
+Befehle **einzeln** ausführen:
 
 ```bash
 cd reifeschrank
@@ -142,8 +175,40 @@ pio run --target upload --environment esp32 --upload-port /dev/tty.usbserial-000
 
 > **Wichtig:** Nicht mehrere Zeilen auf einmal kopieren — die `#`-Kommentare können dabei als Git-Argumente interpretiert werden.
 
-> Die WiFi-Zugangsdaten in `firmware/include/wifi_config.h` bleiben beim Update erhalten,
-> da diese Datei lokal liegt und nicht im Repository ist.
+> WiFi-Zugangsdaten und Telegram-Konfiguration bleiben beim Update erhalten,
+> da diese Dateien lokal liegen und nicht im Repository sind.
+
+---
+
+### Variante B – OTA (Over-The-Air, kein USB nötig)
+
+Voraussetzung: ESP32 ist im WLAN und der Webserver läuft.
+
+**1. Firmware-Datei erzeugen** (ohne Upload):
+```bash
+cd reifeschrank
+```
+```bash
+git pull origin main
+```
+```bash
+cd firmware
+```
+```bash
+pio run --environment esp32
+```
+
+Die fertige Datei liegt danach unter:
+```
+firmware/.pio/build/esp32/firmware.bin
+```
+
+**2. Im Browser hochladen:**
+```bash
+open http://reifeschrank.local/update
+```
+
+Datei auswählen → „Firmware hochladen" → ESP32 startet automatisch neu.
 
 ---
 

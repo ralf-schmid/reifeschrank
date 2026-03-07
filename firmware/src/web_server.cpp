@@ -161,6 +161,7 @@ void buildStatusHtml(const SystemState& s, char* buf, size_t bufSize) {
     off += snprintf(buf + off, bufSize - off,
         "<p class=\"footer\">"
           "&#9881; Serial: GET | SET HUM x | SET HYST x | SET FAN_ON x | SET FAN_CYCLE x | RESET"
+          " &nbsp;|&nbsp; <a href=\"/update\" style=\"color:#555\">OTA-Update</a>"
         "</p>"
         "</body></html>"
     );
@@ -258,6 +259,7 @@ void buildMetricsText(const SystemState& s, char* buf, size_t bufSize) {
 
 #ifndef UNIT_TEST
 #include <Arduino.h>
+#include <Update.h>
 
 WebServerHandler::WebServerHandler(RuntimeConfig& cfg, ConfigStore& store)
     : _server(80), _cfg(cfg), _store(store)
@@ -292,10 +294,22 @@ void WebServerHandler::begin(const char* ssid, const char* password, const char*
     _server.on("/api/state", HTTP_GET,  [this]() { _handleApiState(); });
     _server.on("/api/set",   HTTP_POST, [this]() { _handleSet(); });
     _server.on("/metrics",   HTTP_GET,  [this]() { _handleMetrics(); });
+    _server.on("/update",    HTTP_GET,  [this]() { _handleOtaPage(); });
+    _server.on("/update",    HTTP_POST,
+        [this]() {
+            bool ok = !Update.hasError();
+            _server.send(ok ? 200 : 500, "text/plain",
+                         ok ? "Update erfolgreich – ESP32 startet neu..."
+                            : "Update fehlgeschlagen – bitte erneut versuchen.");
+            delay(1000);
+            ESP.restart();
+        },
+        [this]() { _handleOtaUpload(); }
+    );
     _server.onNotFound(                 [this]() { _handleNotFound(); });
     _server.begin();
     Serial.println("[Web]  HTTP-Server gestartet auf Port 80");
-    Serial.println("[Web]  Routen: / | /api/state | /api/set (POST) | /metrics");
+    Serial.println("[Web]  Routen: / | /api/state | /api/set (POST) | /metrics | /update");
 }
 
 void WebServerHandler::handle() {
@@ -354,6 +368,64 @@ void WebServerHandler::_handleSet() {
     _store.save(_cfg);
     _server.sendHeader("Location", "/");
     _server.send(303);
+}
+
+void WebServerHandler::_handleOtaPage() {
+    _server.send(200, "text/html; charset=utf-8",
+        "<!DOCTYPE html>"
+        "<html lang='de'><head>"
+        "<meta charset='UTF-8'>"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        "<title>OTA-Update – Reifeschrank</title>"
+        "<style>"
+          "body{font-family:sans-serif;background:#1a1a2e;color:#eee;margin:0;padding:24px}"
+          "h1{color:#e0e0e0;text-align:center}"
+          ".box{background:#16213e;border-radius:12px;padding:24px;"
+               "max-width:420px;margin:24px auto;text-align:center}"
+          ".info{color:#888;font-size:.85em;margin-bottom:20px;line-height:1.5}"
+          "input[type=file]{color:#eee;margin:12px 0;width:100%}"
+          ".btn{background:#2ecc71;color:#000;border:none;border-radius:8px;"
+               "padding:12px 24px;font-weight:bold;cursor:pointer;font-size:1em;margin-top:8px}"
+          ".back{display:block;text-align:center;color:#888;margin-top:16px;font-size:.85em}"
+          "a{color:#888}"
+        "</style></head><body>"
+        "<h1>&#127829; OTA-Update</h1>"
+        "<div class='box'>"
+          "<p class='info'>"
+            "Firmware-Datei (.bin) aus PlatformIO:<br>"
+            "<code>firmware/.pio/build/esp32/firmware.bin</code><br><br>"
+            "Nach dem Upload startet der ESP32 automatisch neu."
+          "</p>"
+          "<form method='POST' action='/update' enctype='multipart/form-data'>"
+            "<input type='file' name='firmware' accept='.bin' required>"
+            "<br>"
+            "<button class='btn' type='submit'>&#8593;&nbsp; Firmware hochladen</button>"
+          "</form>"
+        "</div>"
+        "<a class='back' href='/'>&#8592; Zurück zur Übersicht</a>"
+        "</body></html>"
+    );
+}
+
+void WebServerHandler::_handleOtaUpload() {
+    HTTPUpload& upload = _server.upload();
+
+    if (upload.status == UPLOAD_FILE_START) {
+        Serial.printf("[OTA] Start: %s (%u Bytes)\n", upload.filename.c_str(), upload.totalSize);
+        if (!Update.begin(UPDATE_SIZE_UNKNOWN)) {
+            Serial.printf("[OTA] Fehler beim Start: %s\n", Update.errorString());
+        }
+    } else if (upload.status == UPLOAD_FILE_WRITE) {
+        if (Update.write(upload.buf, upload.currentSize) != upload.currentSize) {
+            Serial.printf("[OTA] Schreibfehler: %s\n", Update.errorString());
+        }
+    } else if (upload.status == UPLOAD_FILE_END) {
+        if (Update.end(true)) {
+            Serial.printf("[OTA] Abgeschlossen: %u Bytes – starte neu...\n", upload.totalSize);
+        } else {
+            Serial.printf("[OTA] Fehler beim Abschluss: %s\n", Update.errorString());
+        }
+    }
 }
 
 void WebServerHandler::_handleNotFound() {

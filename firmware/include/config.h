@@ -25,3 +25,9 @@
 // zur Luftverteilung, unabhängig von der Temperatur.
 #define FAN_ON_DURATION_MS      30000UL   // 30s Lüfter an
 #define FAN_CYCLE_MS           300000UL   // alle 5 Minuten ein Zyklus
+
+// ── Telegram-Alarmierung ──────────────────────────────────────
+// Alarm wird ausgelöst wenn Messwert außerhalb Ziel ± (Hysterese + Abweichung) liegt.
+#define ALERT_HUMIDITY_DEVIATION_PCT  5.0f    // zusätzliche Toleranz über Hysterese hinaus
+#define ALERT_TEMP_DEVIATION_C        2.0f    // Temperaturabweichung vom Sollwert
+#define ALERT_COOLDOWN_MS        1800000UL    // min. 30 Minuten zwischen Wiederholungs-Alarmen
