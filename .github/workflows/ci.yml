@@ -109,8 +109,17 @@ jobs:
           body: |
             ## Firmware ${{ github.ref_name }}
 
+            ### Download
+            Die Firmware-Dateien befinden sich als Anhang unten auf dieser Seite.
+            Alternativ direkt per `curl` (kein Browser nötig):
+            ```
+            curl -L -O https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/firmware_${{ github.ref_name }}.bin
+            curl -L -O https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/bootloader_${{ github.ref_name }}.bin
+            curl -L -O https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/partitions_${{ github.ref_name }}.bin
+            ```
+
             ### Flash-Anleitung
-            Mit `esptool.py` (alle drei Dateien erforderlich für Erstflash):
+            **Erstflash** (alle drei Dateien erforderlich):
             ```
             esptool.py --chip esp32 --baud 460800 write_flash \
               0x1000  bootloader_${{ github.ref_name }}.bin \
@@ -118,7 +127,7 @@ jobs:
               0x10000 firmware_${{ github.ref_name }}.bin
             ```
 
-            Für OTA-Updates genügt `firmware_${{ github.ref_name }}.bin` über `/update`.
+            **OTA-Update** (nur `firmware_${{ github.ref_name }}.bin` über `/update` im Webinterface)
           files: |
             firmware_${{ github.ref_name }}.bin
             bootloader_${{ github.ref_name }}.bin
