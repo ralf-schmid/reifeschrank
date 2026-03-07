@@ -1,0 +1,13 @@
+#pragma once
+
+// ── WiFi-Zugangsdaten ─────────────────────────────────────────
+// Diese Datei NICHT ins Git committen!
+// Kopiere diese Datei zu wifi_config.h und trage deine Daten ein:
+//
+//   cp include/wifi_config.h.example include/wifi_config.h
+
+#define WIFI_SSID     "DeinNetzwerkName"
+#define WIFI_PASSWORD "DeinPasswort"
+
+// Optionaler Hostname im lokalen Netzwerk (http://reifeschrank.local)
+#define WIFI_HOSTNAME "reifeschrank"
