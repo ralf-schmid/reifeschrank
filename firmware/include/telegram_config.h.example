@@ -1,0 +1,19 @@
+#pragma once
+
+// ── Telegram-Alarmierung ──────────────────────────────────────
+// Diese Datei NICHT ins Git committen!
+// Kopiere diese Datei zu telegram_config.h und trage deine Daten ein:
+//
+//   cp include/telegram_config.h.example include/telegram_config.h
+//
+// Danach in platformio.ini unter [env:esp32] eintragen:
+//   build_flags = -DUNIT_TEST=0 -DTELEGRAM_ENABLED=1
+//
+// Bot erstellen:  Telegram → @BotFather → /newbot → Token kopieren
+// Chat-ID lesen:  Telegram → @userinfobot anschreiben → "Your Chat ID"
+
+// Bot-Token von @BotFather (Format: 123456789:ABCdefGHIjkl...)
+#define TELEGRAM_BOT_TOKEN  "DEIN_BOT_TOKEN"
+
+// Deine Chat-ID (Format: 123456789  oder bei Gruppen: -123456789)
+#define TELEGRAM_CHAT_ID    "DEINE_CHAT_ID"

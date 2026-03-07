@@ -70,6 +70,8 @@ private:
     void _handleApiState();
     void _handleMetrics();
     void _handleSet();
+    void _handleOtaPage();
+    void _handleOtaUpload();
     void _handleNotFound();
 };
 #endif // UNIT_TEST

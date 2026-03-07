@@ -1,5 +1,6 @@
-# WiFi-Zugangsdaten – niemals einchecken!
+# Zugangsdaten – niemals einchecken!
 firmware/include/wifi_config.h
+firmware/include/telegram_config.h
 
 # PlatformIO Build-Artefakte
 firmware/.pio/
