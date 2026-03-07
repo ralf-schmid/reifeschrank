@@ -1,0 +1,21 @@
+#pragma once
+
+// ── Pinbelegung ──────────────────────────────────────────────
+#define PIN_FAN        7   // Lüfter (PWM-fähig)
+#define PIN_SENSOR     9   // DHT22 Temperatur & Luftfeuchtigkeit
+#define PIN_HUMIDIFIER 11  // Luftbefeuchter (Relais)
+
+// ── Sensor ───────────────────────────────────────────────────
+#define DHT_TYPE       DHT22
+#define SENSOR_READ_INTERVAL_MS  2000   // Mindestabstand DHT22-Lesungen
+
+// ── Sollwerte (Defaults, überschreibbar via NVS in Phase 4) ──
+#define TARGET_TEMPERATURE_C    12.0f   // °C
+#define TARGET_HUMIDITY_PCT     80.0f   // %
+
+// ── Hysterese ─────────────────────────────────────────────────
+#define HYSTERESIS_TEMP_C       0.5f
+#define HYSTERESIS_HUMIDITY_PCT 2.0f
+
+// ── Sensor-Timeout ────────────────────────────────────────────
+#define SENSOR_TIMEOUT_MS       10000   // nach 10s ohne gültigen Wert → Fehler

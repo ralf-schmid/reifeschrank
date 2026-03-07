@@ -1,1 +1,107 @@
-# reifeschrank
+# Reifeschrank
+
+ESP32-basierter Reifeschrank zur automatischen Steuerung von Temperatur und Luftfeuchtigkeit.
+
+## Hardware
+
+| Komponente       | PIN | Beschreibung                      |
+|------------------|-----|-----------------------------------|
+| Lüfter           | 7   | Digitaler Ausgang (PWM-fähig)     |
+| DHT22 Sensor     | 9   | Temperatur & Luftfeuchtigkeit     |
+| Luftbefeuchter   | 11  | Digitaler Ausgang (Relais)        |
+
+## Projektstruktur
+
+```
+reifeschrank/
+├── firmware/
+│   ├── src/
+│   │   ├── main.cpp
+│   │   ├── sensor.cpp / sensor.h
+│   │   ├── actuator.cpp / actuator.h
+│   │   └── controller.cpp / controller.h
+│   ├── test/
+│   │   ├── test_sensor/
+│   │   ├── test_actuator/
+│   │   └── test_controller/
+│   ├── include/
+│   │   └── config.h
+│   └── platformio.ini
+└── docs/
+    └── wiring.md
+```
+
+---
+
+## Phasenplan
+
+### Phase 1 — Hardware-Grundlage & Sensor auslesen ✅
+**Ziel:** DHT22 zuverlässig auslesen, Werte über Serial ausgeben
+
+- [x] Pinbelegung dokumentieren
+- [x] DHT-Bibliothek einbinden
+- [x] Temperatur & Luftfeuchtigkeit zyklisch messen
+- [x] Fehlerbehandlung bei Sensor-Ausfall
+- [x] Unit-Teststruktur aufgebaut (PlatformIO + Unity)
+
+---
+
+### Phase 2 — Aktorsteuerung (Lüfter & Befeuchter)
+**Ziel:** Lüfter und Befeuchter ansteuerbar machen
+
+- [ ] Lüfter via PIN 7 ein/ausschalten (PWM optional)
+- [ ] Befeuchter via PIN 11 ein/ausschalten
+- [ ] Unit-Tests für Aktorlogik
+
+---
+
+### Phase 3 — Regellogik (Kern des Projekts)
+**Ziel:** Automatische Steuerung nach Zielwerten
+
+- [ ] Zieltemperatur & Ziel-Luftfeuchtigkeit als Konfigurationswerte
+- [ ] Hysterese-Regler für Befeuchter und Lüfter
+- [ ] Sicherheitsabschaltung bei Sensor-Timeout
+- [ ] Tests für Regler-Logik
+
+---
+
+### Phase 4 — Konfiguration & Persistenz
+**Ziel:** Einstellungen ohne Neuprogrammierung ändern
+
+- [ ] Sollwerte in NVS (Non-Volatile Storage) speichern
+- [ ] Konfiguration über Serial-Kommandos änderbar
+
+---
+
+### Phase 5 — Monitoring & Visualisierung
+**Ziel:** Zustände beobachten und Daten aufzeichnen
+
+- [ ] ESP32 Webserver mit aktuellen Messwerten (HTML)
+- [ ] Optional: MQTT → Home Assistant / Grafana
+- [ ] Optional: OLED-Display für lokale Anzeige
+
+---
+
+### Phase 6 — Verfeinerung & Ausbau (optional)
+- [ ] Mehrere Reifeprofile (Käse, Salami, etc.)
+- [ ] Alarmierung bei Abweichungen (MQTT / Telegram)
+- [ ] OTA-Updates
+
+---
+
+## Entwicklung
+
+### Voraussetzungen
+- [PlatformIO](https://platformio.org/) (VS Code Extension oder CLI)
+
+### Build & Flash
+```bash
+cd firmware
+pio run --target upload
+```
+
+### Tests ausführen (native, kein ESP32 nötig)
+```bash
+cd firmware
+pio test -e native
+```
