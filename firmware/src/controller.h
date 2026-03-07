@@ -50,6 +50,11 @@ public:
     ControllerState update(const SensorReading& reading, unsigned long nowMs) override;
     ControllerState getState() const override;
 
+    // Laufzeit-Konfiguration aktualisierbar (Phase 4: Serial-Konfiguration)
+    void setTargetHumidity(float v)                              { _targetHumidity     = v; }
+    void setHumidityHysteresis(float v)                         { _humidityHysteresis = v; }
+    void setFanCycle(unsigned long onMs, unsigned long cycleMs)  { _fanOnDurationMs = onMs; _fanCycleMs = cycleMs; }
+
 private:
     IActuator&    _fan;
     IActuator&    _humidifier;
