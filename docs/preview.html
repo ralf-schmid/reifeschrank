@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reifeschrank – Preview</title>
+<style>
+  body{font-family:sans-serif;background:#1a1a2e;color:#eee;margin:0;padding:16px}
+  h1{text-align:center;color:#e0e0e0;margin-bottom:4px}
+  .subtitle{text-align:center;color:#888;font-size:.85em;margin-bottom:24px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:480px;margin:0 auto}
+  .card{background:#16213e;border-radius:12px;padding:20px;text-align:center}
+  .card .label{font-size:.8em;color:#888;text-transform:uppercase;letter-spacing:.1em}
+  .card .value{font-size:2.2em;font-weight:bold;margin:8px 0}
+  .card .unit{font-size:.9em;color:#aaa}
+  .status{border-radius:8px;padding:12px 20px;text-align:center;font-weight:bold;font-size:1.1em}
+  .cfg{background:#0f3460;border-radius:12px;padding:16px;max-width:480px;margin:12px auto}
+  .cfg h3{margin:0 0 10px;font-size:.9em;text-transform:uppercase;color:#888}
+  .cfg table{width:100%;border-collapse:collapse;font-size:.9em}
+  .cfg td{padding:4px 8px}.cfg td:last-child{text-align:right;color:#aaa}
+  .alarm{background:#c0392b;color:#fff;border-radius:8px;padding:12px;
+         text-align:center;font-weight:bold;max-width:480px;margin:0 auto 12px}
+  .footer{text-align:center;color:#555;font-size:.75em;margin-top:16px}
+
+  /* Preview-Switcher */
+  .switcher{display:flex;justify-content:center;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+  .switcher button{background:#0f3460;color:#eee;border:none;border-radius:6px;
+                   padding:6px 14px;cursor:pointer;font-size:.85em}
+  .switcher button.active{background:#2ecc71;color:#000}
+</style>
+</head><body>
+
+<div class="switcher">
+  <strong style="align-self:center;color:#888;font-size:.85em">Vorschau:</strong>
+  <button class="active" onclick="show('normal')">Normal</button>
+  <button onclick="show('alarm')">Alarm</button>
+  <button onclick="show('offline')">Sensor offline</button>
+</div>
+
+<!-- NORMAL -->
+<div id="view-normal">
+  <h1>&#127829; Reifeschrank</h1>
+  <p class="subtitle">Aktualisiert alle 5 Sekunden</p>
+  <div class="grid">
+    <div class="card">
+      <div class="label">Temperatur</div>
+      <div class="value">12.4 &deg;C</div>
+    </div>
+    <div class="card">
+      <div class="label">Luftfeuchtigkeit</div>
+      <div class="value">79.8 %</div>
+    </div>
+    <div class="status" style="background:#bdc3c7">Befeuchter: AUS</div>
+    <div class="status" style="background:#2ecc71">L&uuml;fter: AN</div>
+  </div>
+  <div class="cfg">
+    <h3>Konfiguration</h3>
+    <table>
+      <tr><td>Ziel-Feuchte</td><td>80.0 %</td></tr>
+      <tr><td>Hysterese</td><td>&plusmn;2.0 %</td></tr>
+      <tr><td>L&uuml;fter AN</td><td>30 s</td></tr>
+      <tr><td>L&uuml;fter Zyklus</td><td>5 min</td></tr>
+    </table>
+  </div>
+  <p class="footer">&#9881; Konfiguration per Serial: SET HUM x | SET HYST x | SET FAN_ON x | SET FAN_CYCLE x</p>
+</div>
+
+<!-- ALARM -->
+<div id="view-alarm" style="display:none">
+  <h1>&#127829; Reifeschrank</h1>
+  <p class="subtitle">Aktualisiert alle 5 Sekunden</p>
+  <div class="alarm">&#9888; ALARM: Sensor-Timeout &ndash; Notabschaltung aktiv!</div>
+  <div class="grid">
+    <div class="card">
+      <div class="label">Temperatur</div>
+      <div class="value">--</div>
+    </div>
+    <div class="card">
+      <div class="label">Luftfeuchtigkeit</div>
+      <div class="value">--</div>
+    </div>
+    <div class="status" style="background:#bdc3c7">Befeuchter: AUS</div>
+    <div class="status" style="background:#bdc3c7">L&uuml;fter: AUS</div>
+  </div>
+  <div class="cfg">
+    <h3>Konfiguration</h3>
+    <table>
+      <tr><td>Ziel-Feuchte</td><td>80.0 %</td></tr>
+      <tr><td>Hysterese</td><td>&plusmn;2.0 %</td></tr>
+      <tr><td>L&uuml;fter AN</td><td>30 s</td></tr>
+      <tr><td>L&uuml;fter Zyklus</td><td>5 min</td></tr>
+    </table>
+  </div>
+  <p class="footer">&#9881; Konfiguration per Serial: SET HUM x | SET HYST x | SET FAN_ON x | SET FAN_CYCLE x</p>
+</div>
+
+<!-- SENSOR OFFLINE -->
+<div id="view-offline" style="display:none">
+  <h1>&#127829; Reifeschrank</h1>
+  <p class="subtitle">Aktualisiert alle 5 Sekunden</p>
+  <div class="grid">
+    <div class="card">
+      <div class="label">Temperatur</div>
+      <div class="value">--</div>
+    </div>
+    <div class="card">
+      <div class="label">Luftfeuchtigkeit</div>
+      <div class="value">--</div>
+    </div>
+    <div class="status" style="background:#2ecc71">Befeuchter: AN</div>
+    <div class="status" style="background:#bdc3c7">L&uuml;fter: AUS</div>
+  </div>
+  <div class="cfg">
+    <h3>Konfiguration</h3>
+    <table>
+      <tr><td>Ziel-Feuchte</td><td>80.0 %</td></tr>
+      <tr><td>Hysterese</td><td>&plusmn;2.0 %</td></tr>
+      <tr><td>L&uuml;fter AN</td><td>30 s</td></tr>
+      <tr><td>L&uuml;fter Zyklus</td><td>5 min</td></tr>
+    </table>
+  </div>
+  <p class="footer">&#9881; Konfiguration per Serial: SET HUM x | SET HYST x | SET FAN_ON x | SET FAN_CYCLE x</p>
+</div>
+
+<script>
+function show(id) {
+  ['normal','alarm','offline'].forEach(v => {
+    document.getElementById('view-'+v).style.display = v === id ? '' : 'none';
+  });
+  document.querySelectorAll('.switcher button').forEach((b,i) => {
+    b.classList.toggle('active', ['normal','alarm','offline'][i] === id);
+  });
+}
+</script>
+</body></html>
