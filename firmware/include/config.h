@@ -18,4 +18,10 @@
 #define HYSTERESIS_HUMIDITY_PCT 2.0f
 
 // ── Sensor-Timeout ────────────────────────────────────────────
-#define SENSOR_TIMEOUT_MS       10000   // nach 10s ohne gültigen Wert → Fehler
+#define SENSOR_TIMEOUT_MS       10000   // nach 10s ohne gültigen Wert → Notabschaltung
+
+// ── Lüfter-Zyklus (Luftzirkulation) ───────────────────────────
+// Da kein Heiz-/Kühlelement vorhanden, läuft der Lüfter periodisch
+// zur Luftverteilung, unabhängig von der Temperatur.
+#define FAN_ON_DURATION_MS      30000UL   // 30s Lüfter an
+#define FAN_CYCLE_MS           300000UL   // alle 5 Minuten ein Zyklus

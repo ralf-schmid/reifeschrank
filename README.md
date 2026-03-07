@@ -56,13 +56,14 @@ reifeschrank/
 
 ---
 
-### Phase 3 — Regellogik (Kern des Projekts)
+### Phase 3 — Regellogik (Kern des Projekts) ✅
 **Ziel:** Automatische Steuerung nach Zielwerten
 
-- [ ] Zieltemperatur & Ziel-Luftfeuchtigkeit als Konfigurationswerte
-- [ ] Hysterese-Regler für Befeuchter und Lüfter
-- [ ] Sicherheitsabschaltung bei Sensor-Timeout
-- [ ] Tests für Regler-Logik
+- [x] Hysterese-Regler für Luftfeuchtigkeit (Band: Ziel ± Hysterese)
+- [x] Lüfter läuft periodisch zur Luftzirkulation (konfigurierbar)
+- [x] Notabschaltung bei Sensor-Timeout (beide Aktoren AUS)
+- [x] Automatische Erholung sobald Sensor wieder gültige Werte liefert
+- [x] 10 Unit-Tests: Hysterese-Band, Lüfterzyklus, Timeout, Recovery
 
 ---
 
